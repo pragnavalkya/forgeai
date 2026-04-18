@@ -70,3 +70,29 @@ def test_claude_provider_chat_with_tool_call():
     assert len(response.tool_calls) == 1
     assert response.tool_calls[0].name == "get_objects"
     assert response.tool_calls[0].id == "tc_001"
+
+def test_openai_provider_chat_text_response():
+    from unittest.mock import MagicMock, patch
+    from cadtool_freecad.ai.providers.openai import OpenAIProvider
+    from cadtool_freecad.ai.types import Message
+    from cadtool_freecad.config.config import ProviderConfig
+
+    config = ProviderConfig(name="openai", api_key="test-key", model="gpt-4o")
+
+    mock_message = MagicMock()
+    mock_message.content = "Here is the result."
+    mock_message.tool_calls = None
+
+    mock_choice = MagicMock()
+    mock_choice.message = mock_message
+
+    mock_response = MagicMock()
+    mock_response.choices = [mock_choice]
+
+    with patch("openai.OpenAI") as MockClient:
+        MockClient.return_value.chat.completions.create.return_value = mock_response
+        provider = OpenAIProvider(config)
+        response = provider.chat([Message(role="user", content="Hello")], [])
+
+    assert response.content == "Here is the result."
+    assert response.tool_calls == []
