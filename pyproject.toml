@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cadtool-freecad"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.7",
+    "anthropic>=0.40",
+    "openai>=1.50",
+    "requests>=2.31",
+]
+
+[project.scripts]
+cadtool = "cadtool_freecad.app.main:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cadtool_freecad*"]
