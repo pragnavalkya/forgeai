@@ -96,3 +96,22 @@ def test_openai_provider_chat_text_response():
 
     assert response.content == "Here is the result."
     assert response.tool_calls == []
+
+def test_ollama_provider_chat_text_response():
+    from unittest.mock import MagicMock, patch
+    from cadtool_freecad.ai.providers.ollama import OllamaProvider
+    from cadtool_freecad.ai.types import Message
+    from cadtool_freecad.config.config import ProviderConfig
+
+    config = ProviderConfig(name="ollama", model="llama3.2", base_url="http://localhost:11434")
+
+    mock_resp = MagicMock()
+    mock_resp.json.return_value = {"message": {"content": "Done.", "tool_calls": None}, "done": True}
+    mock_resp.raise_for_status = MagicMock()
+
+    with patch("requests.post", return_value=mock_resp):
+        provider = OllamaProvider(config)
+        response = provider.chat([Message(role="user", content="Hello")], [])
+
+    assert response.content == "Done."
+    assert response.tool_calls == []
