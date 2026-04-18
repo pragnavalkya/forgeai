@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+.superpowers/
+*.cadtool-history.json
+.worktrees/
