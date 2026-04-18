@@ -21,3 +21,52 @@ def test_build_provider_unknown_raises():
         assert False, "should have raised"
     except ValueError as e:
         assert "unknown" in str(e).lower()
+
+def test_claude_provider_chat_text_response():
+    from unittest.mock import MagicMock, patch
+    from cadtool_freecad.ai.providers.claude import ClaudeProvider
+    from cadtool_freecad.ai.types import Message
+    from cadtool_freecad.config.config import ProviderConfig
+
+    config = ProviderConfig(name="claude", api_key="test-key", model="claude-haiku-4-5-20251001")
+
+    text_block = MagicMock()
+    text_block.type = "text"
+    text_block.text = "I can help with that."
+
+    mock_response = MagicMock()
+    mock_response.content = [text_block]
+
+    with patch("anthropic.Anthropic") as MockClient:
+        MockClient.return_value.messages.create.return_value = mock_response
+        provider = ClaudeProvider(config)
+        response = provider.chat([Message(role="user", content="Hello")], [])
+
+    assert response.content == "I can help with that."
+    assert response.tool_calls == []
+
+def test_claude_provider_chat_with_tool_call():
+    from unittest.mock import MagicMock, patch
+    from cadtool_freecad.ai.providers.claude import ClaudeProvider
+    from cadtool_freecad.ai.types import Message
+    from cadtool_freecad.config.config import ProviderConfig
+
+    config = ProviderConfig(name="claude", api_key="test-key", model="claude-haiku-4-5-20251001")
+
+    tool_block = MagicMock()
+    tool_block.type = "tool_use"
+    tool_block.id = "tc_001"
+    tool_block.name = "get_objects"
+    tool_block.input = {}
+
+    mock_response = MagicMock()
+    mock_response.content = [tool_block]
+
+    with patch("anthropic.Anthropic") as MockClient:
+        MockClient.return_value.messages.create.return_value = mock_response
+        provider = ClaudeProvider(config)
+        response = provider.chat([Message(role="user", content="list objects")], [])
+
+    assert len(response.tool_calls) == 1
+    assert response.tool_calls[0].name == "get_objects"
+    assert response.tool_calls[0].id == "tc_001"
